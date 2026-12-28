@@ -20,6 +20,9 @@ export const POLLS_ORG_ID = process.env.POLLS_ORG_ID;
 export const CHALLENGE_ORG_ID = process.env.CHALLENGE_ORG_ID;
 export const CHALLENGE_ID = process.env.CHALLENGE_ID;
 
+/** Org URL slug (e.g. "demo-club"), used for the /<org>/ landing and /login/ paths. */
+export const ORG_KEY = process.env.ORG_KEY;
+
 /** Test account. Supplied per environment; never checked in. */
 export const PHONE = process.env.TEST_PHONE;
 export const OTP = process.env.TEST_OTP;
@@ -34,6 +37,16 @@ export function fanZoneUrl(type, orgId = ORG_ID, extra = {}) {
     ...extra,
   });
   return `${BASE_URL}/b2b/challenges/?${params.toString()}`;
+}
+
+/** Landing page for an org by its URL slug. */
+export function orgUrl(orgKey = ORG_KEY) {
+  return `${BASE_URL}/${orgKey}/`;
+}
+
+/** Login page for an org by its URL slug. */
+export function loginUrl(orgKey = ORG_KEY) {
+  return `${BASE_URL}/${orgKey}/login/`;
 }
 
 /** True once the suite has an environment and account to run against. */
@@ -51,4 +64,13 @@ export function requireEnvironment(test) {
 export function requireCredentials(test) {
   requireEnvironment(test);
   test.skip(!PHONE || !OTP, 'TEST_PHONE / TEST_OTP are not set - see README');
+}
+
+/**
+ * Anonymous specs need only a base URL and an org slug (no account). Skip with a
+ * reason when those are missing, so a fresh clone / secret-less CI stays green.
+ */
+export function requireOrgKey(test) {
+  test.skip(!BASE_URL, 'APP_BASE_URL is not set - see README');
+  test.skip(!ORG_KEY, 'ORG_KEY is not set - see README');
 }
