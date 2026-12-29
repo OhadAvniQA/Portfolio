@@ -9,7 +9,7 @@ on:
     paths:
       - 'playwright-e2e/**'
   schedule:
-    - cron: '0 6 * * *' # nightly regression, 06:00 UTC
+    - cron: '0 6 * * *' # nightly sanity, 06:00 UTC
   workflow_dispatch:
     inputs:
       project:
@@ -46,21 +46,33 @@ jobs:
 
       - name: Run tests
         env:
-          APP_BASE_URL: ${{ secrets.APP_BASE_URL }}
-          ORG_ID: ${{ secrets.ORG_ID }}
-          POLLS_ORG_ID: ${{ secrets.POLLS_ORG_ID }}
-          CHALLENGE_ORG_ID: ${{ secrets.CHALLENGE_ORG_ID }}
-          CHALLENGE_ID: ${{ secrets.CHALLENGE_ID }}
+          # Public, non-secret values live as repository VARIABLES so the
+          # anonymous specs run green. The stage client host is public, and the
+          # org ids/slug are visible in the URL of every fan who opens the site.
+          APP_BASE_URL: ${{ vars.APP_BASE_URL }}
+          ORG_KEY: ${{ vars.ORG_KEY }}
+          ORG_ID: ${{ vars.ORG_ID }}
+          POLLS_ORG_ID: ${{ vars.POLLS_ORG_ID }}
+          CHALLENGE_ORG_ID: ${{ vars.CHALLENGE_ORG_ID }}
+          CHALLENGE_ID: ${{ vars.CHALLENGE_ID }}
+          # Credentials stay SECRETS. When unset, the auth specs skip with a
+          # reason instead of failing - see tests/config.js requireCredentials.
           TEST_PHONE: ${{ secrets.TEST_PHONE }}
           TEST_OTP: ${{ secrets.TEST_OTP }}
         run: npx playwright test --project=${{ inputs.project || 'chromium' }} ${{ inputs.grep && format('--grep "{0}"', inputs.grep) || '' }}
+
+      - name: Run summary
+        if: always()
+        run: node scripts/ci-summary.mjs
 
       - name: Upload HTML report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: playwright-e2e/playwright-report/
+          path: |
+            playwright-e2e/playwright-report/
+            playwright-e2e/run-summary.md
           retention-days: 14
 
       - name: Upload traces and screenshots

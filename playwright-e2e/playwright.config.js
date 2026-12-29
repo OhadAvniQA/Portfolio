@@ -12,7 +12,12 @@ export default defineConfig({
   timeout: 180_000,
   expect: { timeout: 15_000 },
   reporter: process.env.CI
-    ? [['html', { open: 'never' }], ['github'], ['list']]
+    ? [
+        ['html', { open: 'never' }],
+        ['github'],
+        ['list'],
+        ['json', { outputFile: 'results.json' }],
+      ]
     : [['html', { open: 'never' }], ['list']],
   use: {
     trace: 'on-first-retry',
