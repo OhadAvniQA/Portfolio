@@ -4,3 +4,5 @@ test-results/
 blob-report/
 playwright/.cache/
 .env
+results.json
+run-summary.md
