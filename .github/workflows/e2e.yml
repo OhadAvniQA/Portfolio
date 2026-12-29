@@ -9,7 +9,7 @@ on:
     paths:
       - 'playwright-e2e/**'
   schedule:
-    - cron: '0 6 * * *' # nightly sanity, 06:00 UTC
+    - cron: '0 4 * * *' # nightly sanity, 04:00 UTC (06:00 Israel) - result ready before the workday
   workflow_dispatch:
     inputs:
       project:
