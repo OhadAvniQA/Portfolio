@@ -8,10 +8,8 @@ on:
   pull_request:
     paths:
       - 'playwright-e2e/**'
-  # Nightly schedule is intentionally disabled for now. Enable it only after the
-  # manual (workflow_dispatch) run is proven green on the default branch.
-  # schedule:
-  #   - cron: '0 6 * * *' # nightly regression, 06:00 UTC
+  schedule:
+    - cron: '0 6 * * *' # nightly sanity, 06:00 UTC
   workflow_dispatch:
     inputs:
       project:
